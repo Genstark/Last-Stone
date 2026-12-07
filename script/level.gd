@@ -3,12 +3,14 @@ extends Node2D
 var shootMove: bool = false
 var bulletReverse: bool = false
 var is_spawning: bool = false
+var is_restarting: bool = false
 
 @onready var bird = preload("res://scene/main-seen/bird.tscn")
 @onready var box = preload("res://scene/main-seen/box.tscn")
 
 var allBirds: Array = []
 var allBoxes: Array = []
+var allSparks: Array = []
 
 var main = null
 var bullet_start_pos: Vector2
@@ -73,6 +75,7 @@ func _reset_bullet() -> void:
 	bulletReverse = false
 	shootMove = false
 	bullet.position = Vector2(shooter.position.x, shooter.position.y - 28)
+	bullet.show()
 	shoot_button.disabled = false
 	shoot_button.visible = true
 
@@ -100,6 +103,12 @@ func removeAllBoxes() -> void:
 			b.queue_free()
 	allBoxes.clear()
 
+func removeAllSparks() -> void:
+	for spark in allSparks:
+		if is_instance_valid(spark):
+			spark.queue_free()
+	allSparks.clear()
+
 func check_level_and_birds() -> void:
 	if is_spawning:
 		return
@@ -109,6 +118,7 @@ func check_level_and_birds() -> void:
 func _deferred_reload_level() -> void:
 	removeAllBirds()
 	removeAllBoxes()
+	removeAllSparks()
 	await get_tree().process_frame
 	
 	if main.level == 1:
@@ -233,6 +243,14 @@ func _deferred_reload_level() -> void:
 		_spawn_bird(Vector2(521, 378), false, 0, 0, "bird-6-center-bottom")
 		_spawn_bird(Vector2(876, 378), false, 0, 0, "bird-7-right-bottom")
 	
+	elif main.level == 21:
+		$"base-scene/wire-2".visible = true
+		$"base-scene/wire-3".visible = false
+		
+		_spawn_bird(Vector2(521, 138), false, 0, 0, "bird-top-center")
+		_spawn_spark(Vector2(480, 290))
+		_spawn_spark(Vector2(550, 290))
+	
 	is_spawning = false
 
 
@@ -270,7 +288,31 @@ func _start_bird(bird_node: Node2D, speed: float, direction: int) -> void:
 		sprite.texture = load("res://resources/gfx/black-bird-right.png")
 		sprite.flip_h = direction < 0
 
+func _spawn_spark(pos: Vector2) -> void:
+	var spark_scene = preload("res://scene/main-seen/spark.tscn")
+	var spark = spark_scene.instantiate()
+	spark.position = pos
+	add_child(spark)
+	allSparks.append(spark)
+	spark.buttlet_hit.connect(_on_spark_bullet_hit)
+
 # ─── Collision handlers ───────────────────────────────────────────────────────
+
+func _on_spark_bullet_hit() -> void:
+	if is_restarting:
+		return
+
+	is_restarting = true
+	shootMove = false
+	bulletReverse = false
+	bullet.hide()
+	shoot_button.disabled = true
+	$"lose-sound".play()
+	await $"lose-sound".finished
+	shooter.position = Vector2(590, 614)
+	_reset_bullet()
+	check_level_and_birds()
+	is_restarting = false
 
 func _on_box_bullet_hit() -> void:
 	shootMove = false
