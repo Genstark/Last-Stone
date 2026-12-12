@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://cyohe5mb3o17g"]
 
-[ext_resource type="Texture2D" uid="uid://d3qnkcbmbvjod" path="res://resources/gfx/background.png" id="1_24qbo"]
 [ext_resource type="Script" uid="uid://qbbyc2jqbl3t" path="res://script/start_scene.gd" id="1_i8kgv"]
 [ext_resource type="Texture2D" uid="uid://cp57gm26nck6x" path="res://resources/start-background-afternoon.png" id="1_yit26"]
 [ext_resource type="Texture2D" uid="uid://c56kfpnmg5gsx" path="res://resources/Play-Button.png" id="2_yit26"]
@@ -26,13 +25,6 @@ texture = ExtResource("2_yit26")
 position = Vector2(576, 455.00003)
 scale = Vector2(0.225, 0.225)
 texture = ExtResource("3_i8kgv")
-
-[node name="ParallaxBackground" type="ParallaxBackground" parent="." unique_id=918130090]
-
-[node name="Sprite2D" type="Sprite2D" parent="ParallaxBackground" unique_id=1996841332]
-scale = Vector2(1.8, 1.3749998)
-texture = ExtResource("1_24qbo")
-centered = false
 
 [node name="start" type="AudioStreamPlayer2D" parent="." unique_id=1306505270]
 stream = ExtResource("6_i8kgv")
