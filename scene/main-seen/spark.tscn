@@ -1,0 +1,33 @@
+[gd_scene format=3 uid="uid://buxddla7knva7"]
+
+[ext_resource type="Script" uid="uid://c37bslneihw0d" path="res://script/spark.gd" id="1_3c7he"]
+[ext_resource type="Texture2D" uid="uid://c3rkxoxxvednk" path="res://resources/gfx/spark_back.png" id="1_dexwr"]
+[ext_resource type="Texture2D" uid="uid://bnwgfbg77d2ol" path="res://resources/gfx/spark_front.png" id="2_3c7he"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_1f7l7"]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_2s20x"]
+
+[node name="Spark" type="CharacterBody2D" unique_id=1888133368]
+script = ExtResource("1_3c7he")
+metadata/_edit_group_ = true
+
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=508674992]
+scale = Vector2(1.2, 1.2)
+texture = ExtResource("1_dexwr")
+
+[node name="Sprite2D2" type="Sprite2D" parent="." unique_id=1294286766]
+scale = Vector2(1.2, 1.2)
+texture = ExtResource("2_3c7he")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=595556999]
+scale = Vector2(1.6, 1.6)
+shape = SubResource("CircleShape2D_1f7l7")
+
+[node name="Area2D" type="Area2D" parent="." unique_id=291112558]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1588808929]
+scale = Vector2(1.6, 1.6)
+shape = SubResource("CircleShape2D_2s20x")
+
+[connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]

@@ -3,12 +3,14 @@ extends Node2D
 var shootMove: bool = false
 var bulletReverse: bool = false
 var is_spawning: bool = false
+var is_restarting: bool = false
 
 @onready var bird = preload("res://scene/main-seen/bird.tscn")
 @onready var box = preload("res://scene/main-seen/box.tscn")
 
 var allBirds: Array = []
 var allBoxes: Array = []
+var allSparks: Array = []
 
 var main = null
 var bullet_start_pos: Vector2
@@ -73,6 +75,7 @@ func _reset_bullet() -> void:
 	bulletReverse = false
 	shootMove = false
 	bullet.position = Vector2(shooter.position.x, shooter.position.y - 28)
+	bullet.show()
 	shoot_button.disabled = false
 	shoot_button.visible = true
 
@@ -100,6 +103,12 @@ func removeAllBoxes() -> void:
 			b.queue_free()
 	allBoxes.clear()
 
+func removeAllSparks() -> void:
+	for spark in allSparks:
+		if is_instance_valid(spark):
+			spark.queue_free()
+	allSparks.clear()
+
 func check_level_and_birds() -> void:
 	if is_spawning:
 		return
@@ -109,6 +118,7 @@ func check_level_and_birds() -> void:
 func _deferred_reload_level() -> void:
 	removeAllBirds()
 	removeAllBoxes()
+	removeAllSparks()
 	await get_tree().process_frame
 	
 	if main.level == 1:
@@ -233,12 +243,68 @@ func _deferred_reload_level() -> void:
 		_spawn_bird(Vector2(521, 378), false, 0, 0, "bird-6-center-bottom")
 		_spawn_bird(Vector2(876, 378), false, 0, 0, "bird-7-right-bottom")
 	
+	elif main.level == 21:
+		$"base-scene/wire-2".visible = true
+		$"base-scene/wire-3".visible = false
+		
+		_spawn_bird(Vector2(521, 138), false, 0, 0, "bird-top-center")
+		_spawn_spark(Vector2(480, 290))
+		_spawn_spark(Vector2(550, 290))
+
+	elif main.level == 22:
+		$"base-scene/wire-2".visible = true
+		$"base-scene/wire-3".visible = false
+
+		_spawn_bird(Vector2(521, 138), true, 2, 1, "bird-top-center")
+		_spawn_spark(Vector2(480, 290), true, 2, 1)
+		_spawn_spark(Vector2(550, 290), true, 2, 1)
+	
+	elif main.level == 23:
+		$"base-scene/wire-2".visible = true
+
+		_spawn_bird(Vector2(350, 138), true, 5, 1, "bird-top-left")
+		
+		_spawn_spark(Vector2(250, 290), true, 2, -1)
+		_spawn_spark(Vector2(400, 290), true, 2, -1)
+		_spawn_spark(Vector2(550, 290), true, 2, -1)
+		_spawn_spark(Vector2(700, 290), true, 2, -1)
+		_spawn_spark(Vector2(850, 290), true, 2, -1)
+		_spawn_spark(Vector2(1000, 290), true, 2, -1)
+	
+	elif main.level == 24:
+		$"base-scene/wire-2".visible = true
+		$"base-scene/wire-3".visible = true
+
+		_spawn_bird(Vector2(350, 138), true, 3, 1, "bird-top-left")
+		_spawn_bird(Vector2(350, 258), true, 3, -1, "bird-middle-left")
+		
+		_spawn_spark(Vector2(250, 410), true, 2, -1)
+		_spawn_spark(Vector2(400, 410), true, 2, -1)
+		_spawn_spark(Vector2(550, 410), true, 2, -1)
+		_spawn_spark(Vector2(700, 410), true, 2, -1)
+		_spawn_spark(Vector2(850, 410), true, 2, -1)
+		_spawn_spark(Vector2(1000, 410), true, 2, -1)
+	
+	elif main.level == 25:
+		$"base-scene/wire-2".visible = true
+		$"base-scene/wire-3".visible = true
+
+		_spawn_bird(Vector2(350, 138), true, 5, 1, "bird-top-left")
+		_spawn_bird(Vector2(350, 258), true, 5, -1, "bird-middle-left")
+		
+		_spawn_spark(Vector2(250, 410), true, 2, -1)
+		_spawn_spark(Vector2(400, 410), true, 2, -1)
+		_spawn_spark(Vector2(550, 410), true, 2, -1)
+		_spawn_spark(Vector2(700, 410), true, 2, -1)
+		_spawn_spark(Vector2(850, 410), true, 2, -1)
+		_spawn_spark(Vector2(1000, 410), true, 2, -1)
+
 	is_spawning = false
 
 
 # ─── Spawning helpers ────────────────────────────────────────────────────────
 
-func _spawn_bird(pos: Vector2, moving: bool = false, speed: float = 1.0, direction: int = 1, bird_name: String = "") -> void:
+func _spawn_bird(pos: Vector2, moving: bool = false, speed: float = 1.0, direction: int = 1, bird_name: String = "") -> Node2D:
 	var birds = bird.instantiate()
 	birds.position = pos
 	birds.name = bird_name
@@ -251,6 +317,7 @@ func _spawn_bird(pos: Vector2, moving: bool = false, speed: float = 1.0, directi
 			spr.texture = load("res://resources/gfx/black-bird-right.png")
 	add_child(birds)
 	allBirds.append(birds)
+	return birds
 
 func _spawn_box(pos: Vector2, box_name: String = "") -> void:
 	var b = box.instantiate()
@@ -270,7 +337,49 @@ func _start_bird(bird_node: Node2D, speed: float, direction: int) -> void:
 		sprite.texture = load("res://resources/gfx/black-bird-right.png")
 		sprite.flip_h = direction < 0
 
+func _spawn_spark(pos: Vector2, moving: bool = false, speed: float = 1.0, direction: int = 1) -> Node2D:
+	var spark_scene = preload("res://scene/main-seen/spark.tscn")
+	var spark = spark_scene.instantiate()
+	spark.position = pos
+	spark.move = moving
+	spark.speed = speed
+	spark.spark_flip(direction)
+	add_child(spark)
+	allSparks.append(spark)
+	spark.buttlet_hit.connect(_on_spark_bullet_hit)
+	spark.direction_changed.connect(_on_spark_direction_changed)
+	return spark
+
 # ─── Collision handlers ───────────────────────────────────────────────────────
+
+func _on_spark_direction_changed(direction: int) -> void:
+	for spark in allSparks:
+		if is_instance_valid(spark):
+			spark.direction = direction
+
+	var spark_level = [23, 24, 25]
+	if main.level in spark_level:
+		return
+
+	for bird_node in allBirds:
+		if is_instance_valid(bird_node) and bird_node.move:
+			bird_node.flip(direction)
+
+func _on_spark_bullet_hit() -> void:
+	if is_restarting:
+		return
+
+	is_restarting = true
+	shootMove = false
+	bulletReverse = false
+	bullet.hide()
+	shoot_button.disabled = true
+	$"lose-sound".play()
+	await $"lose-sound".finished
+	shooter.position = Vector2(590, 614)
+	_reset_bullet()
+	check_level_and_birds()
+	is_restarting = false
 
 func _on_box_bullet_hit() -> void:
 	shootMove = false
@@ -352,10 +461,14 @@ func _on_birdfinder_body_entered(body: Node2D) -> void:
 func _on_pillerdetect_body_entered(_body: Node2D) -> void:
 	if _body.has_method("flip"):
 		_body.flip(1)
+	elif _body.has_method("spark_flip"):
+		_body.spark_flip(1)
 
 func _on_pillerdetect_2_body_entered(body: Node2D) -> void:
 	if body.has_method("flip"):
 		body.flip(-1)
+	elif body.has_method("spark_flip"):
+		body.spark_flip(-1)
 
 func _go_to_end_scene() -> void:
 	main.go_to_end_scene()

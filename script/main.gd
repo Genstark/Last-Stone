@@ -3,7 +3,7 @@ extends Node2D
 var total_shots:int = 0
 var level:int = 1
 var score:int = 0
-var max_levels:int = 20
+var max_levels:int = 25
 var game_ended:bool = false
 
 # const END_SCENE = preload("res://scene/main-seen/end_scene.tscn")
