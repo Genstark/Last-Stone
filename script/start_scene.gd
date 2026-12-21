@@ -10,6 +10,13 @@ var background = {
 	"sunset":    preload("res://resources/start-background-sunset.png")
 }
 
+var winter_background = {
+	"afternoon": preload("res://resources/winter-afternoon.png"),
+	"night":     preload("res://resources/winter-night.png"),
+	"sunrise":   preload("res://resources/winter-sunrise.png"),
+	"sunset":    preload("res://resources/winter-sunset.png")
+}
+
 var current_period: String = ""
 
 func _ready() -> void:
@@ -45,7 +52,14 @@ func _get_period() -> String:
 
 func _update_sky() -> void:
 	var period: String = _get_period()
-	if period == current_period:
-		return
-	current_period = period
-	sky.texture = background[period]
+	if period != current_period:
+		current_period = period
+		sky.texture = winter_background[period]
+
+	screen_size = get_viewport_rect().size
+	sky.position = screen_size / 2.0
+	var texture_size: Vector2 = sky.texture.get_size()
+	sky.scale = Vector2(
+		screen_size.x / texture_size.x,
+		screen_size.y / texture_size.y
+	)

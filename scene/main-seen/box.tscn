@@ -1,4 +1,4 @@
-[gd_scene load_steps=7 format=3 uid="uid://dl1firuipeius"]
+[gd_scene format=3 uid="uid://dl1firuipeius"]
 
 [ext_resource type="Script" uid="uid://cikrs5nuw6fer" path="res://script/box.gd" id="1_hwkg6"]
 [ext_resource type="Texture2D" uid="uid://btcn56a6nnjj8" path="res://resources/gfx/box.png" id="1_jokw5"]
@@ -10,25 +10,26 @@
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_jokw5"]
 
-[node name="box" type="StaticBody2D"]
+[node name="box" type="StaticBody2D" unique_id=513556384]
+z_index = 1
 physics_material_override = SubResource("PhysicsMaterial_jokw5")
 script = ExtResource("1_hwkg6")
 metadata/_edit_group_ = true
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=879120180]
 texture = ExtResource("1_jokw5")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=735271137]
 scale = Vector2(3.2, 3.2)
 shape = SubResource("RectangleShape2D_hwkg6")
 
-[node name="Area2D" type="Area2D" parent="."]
+[node name="Area2D" type="Area2D" parent="." unique_id=394088606]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=1234268531]
 scale = Vector2(3.2, 3.2)
 shape = SubResource("RectangleShape2D_jokw5")
 
-[node name="collide-sound" type="AudioStreamPlayer2D" parent="."]
+[node name="collide-sound" type="AudioStreamPlayer2D" parent="." unique_id=995947235]
 stream = ExtResource("3_v5x26")
 
 [connection signal="body_entered" from="Area2D" to="." method="_on_area_2d_body_entered"]
