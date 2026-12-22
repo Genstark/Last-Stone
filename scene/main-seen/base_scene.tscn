@@ -2,8 +2,8 @@
 
 [ext_resource type="Script" uid="uid://v3fijmf65bfy" path="res://script/base_scene.gd" id="1_smgvn"]
 [ext_resource type="Texture2D" uid="uid://cqm2c3pjfd8u7" path="res://resources/gfx/afternoon-sky.png" id="1_sy46k"]
-[ext_resource type="Texture2D" uid="uid://fx8ii34esgvo" path="res://resources/gfx/piller.png" id="2_sy46k"]
-[ext_resource type="Texture2D" uid="uid://4wy3cux1wjce" path="res://resources/gfx/new-grass-1.png" id="3_sy46k"]
+[ext_resource type="Texture2D" uid="uid://cik5v46q8alv1" path="res://resources/gfx/winter-piller.png" id="3_smgvn"]
+[ext_resource type="Texture2D" uid="uid://dwwjaim5r5twg" path="res://resources/gfx/winter-grass.png" id="4_smgvn"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_sy46k"]
 size = Vector2(44, 111)
@@ -23,7 +23,7 @@ centered = false
 [node name="Sprite2D" type="Sprite2D" parent="pillers" unique_id=1059932227]
 position = Vector2(-77.4728, -66)
 scale = Vector2(2.12822, 2.04902)
-texture = ExtResource("2_sy46k")
+texture = ExtResource("3_smgvn")
 centered = false
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="pillers" unique_id=1835888037]
@@ -38,6 +38,6 @@ shape = SubResource("RectangleShape2D_sy46k")
 
 [node name="Sprite2D" type="Sprite2D" parent="grass" unique_id=588404337]
 z_index = -1
-position = Vector2(576, 410)
-scale = Vector2(1.89216, 1.192)
-texture = ExtResource("3_sy46k")
+position = Vector2(575.99994, 411.00003)
+scale = Vector2(0.94551295, 0.562)
+texture = ExtResource("4_smgvn")

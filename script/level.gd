@@ -68,6 +68,24 @@ func _physics_process(delta: float) -> void:
 		bullet.position.y -= BULLET_SPEED * delta
 	elif bulletReverse:
 		bullet.position.y += BULLET_SPEED * delta
+
+	for box_node in allBoxes:
+		if not is_instance_valid(box_node) or not box_node.has_meta("move_min_x"):
+			continue
+
+		var min_x: float = float(box_node.get_meta("move_min_x"))
+		var max_x: float = float(box_node.get_meta("move_max_x"))
+		var speed: float = float(box_node.get_meta("move_speed"))
+		var direction: float = float(box_node.get_meta("move_direction"))
+		var next_x: float = box_node.position.x + speed * direction
+		if next_x >= max_x:
+			next_x = max_x
+			box_node.set_meta("move_direction", -1.0)
+		elif next_x <= min_x:
+			next_x = min_x
+			box_node.set_meta("move_direction", 1.0)
+		box_node.position.x = next_x
+
 	var sw = get_viewport().get_visible_rect().size.x
 	shooter.position.x = clamp(shooter.position.x, 50, sw - 50)
 
@@ -298,6 +316,73 @@ func _deferred_reload_level() -> void:
 		_spawn_spark(Vector2(700, 410), true, 2, -1)
 		_spawn_spark(Vector2(850, 410), true, 2, -1)
 		_spawn_spark(Vector2(1000, 410), true, 2, -1)
+	
+	elif main.level == 26:
+		$"base-scene/wire-2".visible = true
+		$"base-scene/wire-3".visible = true
+
+		_spawn_bird(Vector2(350, 138), true, 4.5, 1, "l26-bird-top")
+		_spawn_bird(Vector2(700, 258), true, 4.5, -1, "l26-bird-middle")
+
+		for x in [400, 750]:
+			_spawn_spark(Vector2(x, 290), true, 3, -1)
+		for x in [250, 450, 650, 850]:
+			_spawn_spark(Vector2(x, 410), true, 3, -1)
+	
+	elif main.level == 27:
+		$"base-scene/wire-2".visible = false
+		$"base-scene/wire-3".visible = false
+
+		var level27_bird = _spawn_bird(Vector2(randi_range(100, 700), 138), false, 4.5, 1, "l27-bird-top")
+		_start_bird_after_delay(level27_bird, 2.0, 4.5, 1, 27)
+
+		for x in [250, 450, 650, 850]:
+			_spawn_spark(Vector2(x, 170), true, 3, -1)
+
+	elif main.level == 28:
+		$"base-scene/wire-2".visible = true
+		$"base-scene/wire-3".visible = true
+
+		_spawn_box(Vector2(250, 168), "l28-box-left")
+		_spawn_box(Vector2(876, 168), "l28-box-right")
+		_spawn_bird(Vector2(250, 258), false, 0, 0, "l28-bird-left")
+		_spawn_bird(Vector2(876, 258), false, 0, 0, "l28-bird-right")
+		_spawn_bird(Vector2(521, 138), true, 4.5, 1, "l28-bird-moving")
+
+		for x in [300, 500, 700, 900]:
+			_spawn_spark(Vector2(x, 410), true, 3.5, -1)
+
+	elif main.level == 29:
+		$"base-scene/wire-2".visible = true
+		$"base-scene/wire-3".visible = true
+
+		_spawn_box(Vector2(250, 168), "l29-box-left")
+		_spawn_box(Vector2(876, 168), "l29-box-right")
+		_spawn_bird(Vector2(250, 258), false, 0, 0, "l29-bird-left")
+		_spawn_bird(Vector2(876, 258), false, 0, 0, "l29-bird-right")
+		var level29_direction: int = -1 if randi_range(0, 1) == 0 else 1
+		var level29_bird = _spawn_bird(Vector2(randi_range(100, 700), 138), false, 5, 1, "l29-bird-moving")
+		level29_bird.flip(level29_direction)
+		_start_bird_after_delay(level29_bird, 2.0, 5, level29_direction, 29)
+
+		for x in [250, 400, 550, 700, 850]:
+			_spawn_spark(Vector2(x, 410), true, 3.5, -1)
+
+	elif main.level == 30:
+		$"base-scene/wire-2".visible = true
+		$"base-scene/wire-3".visible = true
+
+		_spawn_box(Vector2(250, 168), "l30-box-left")
+		_spawn_box(Vector2(876, 168), "l30-box-right")
+		var moving_box = _spawn_box(Vector2(400, 168), "l30-moving-box")
+		_move_box(moving_box, 400, 720, 1.5)
+
+		_spawn_bird(Vector2(250, 258), false, 0, 0, "l30-bird-left")
+		_spawn_bird(Vector2(876, 258), false, 0, 0, "l30-bird-right")
+		_spawn_bird(Vector2(521, 138), true, 5.5, 1, "l30-bird-final")
+
+		for x in [250, 400, 550, 700, 850]:
+			_spawn_spark(Vector2(x, 410), true, 4, -1)
 
 	is_spawning = false
 
@@ -319,13 +404,20 @@ func _spawn_bird(pos: Vector2, moving: bool = false, speed: float = 1.0, directi
 	allBirds.append(birds)
 	return birds
 
-func _spawn_box(pos: Vector2, box_name: String = "") -> void:
+func _spawn_box(pos: Vector2, box_name: String = "") -> Node2D:
 	var b = box.instantiate()
 	b.position = pos
 	b.name = box_name
 	add_child(b)
 	allBoxes.append(b)
 	b.bullet_hit.connect(_on_box_bullet_hit)
+	return b
+
+func _move_box(box_node: Node2D, min_x: float, max_x: float, speed: float) -> void:
+	box_node.set_meta("move_min_x", min_x)
+	box_node.set_meta("move_max_x", max_x)
+	box_node.set_meta("move_speed", speed)
+	box_node.set_meta("move_direction", 1.0)
 
 func _start_bird(bird_node: Node2D, speed: float, direction: int) -> void:
 	bird_node.move = true
@@ -337,6 +429,11 @@ func _start_bird(bird_node: Node2D, speed: float, direction: int) -> void:
 		sprite.texture = load("res://resources/gfx/black-bird-right.png")
 		sprite.flip_h = direction < 0
 
+func _start_bird_after_delay(bird_node: Node2D, delay: float, speed: float, direction: int, expected_level: int) -> void:
+	await get_tree().create_timer(delay).timeout
+	if is_instance_valid(bird_node) and allBirds.has(bird_node) and main.level == expected_level:
+		_start_bird(bird_node, speed, direction)
+
 func _spawn_spark(pos: Vector2, moving: bool = false, speed: float = 1.0, direction: int = 1) -> Node2D:
 	var spark_scene = preload("res://scene/main-seen/spark.tscn")
 	var spark = spark_scene.instantiate()
@@ -347,17 +444,17 @@ func _spawn_spark(pos: Vector2, moving: bool = false, speed: float = 1.0, direct
 	add_child(spark)
 	allSparks.append(spark)
 	spark.buttlet_hit.connect(_on_spark_bullet_hit)
-	spark.direction_changed.connect(_on_spark_direction_changed)
+	spark.direction_changed.connect(_on_spark_direction_changed.bind(spark))
 	return spark
 
 # ─── Collision handlers ───────────────────────────────────────────────────────
 
-func _on_spark_direction_changed(direction: int) -> void:
+func _on_spark_direction_changed(direction: int, source_spark: Node2D) -> void:
 	for spark in allSparks:
-		if is_instance_valid(spark):
+		if is_instance_valid(spark) and is_equal_approx(spark.position.y, source_spark.position.y):
 			spark.direction = direction
 
-	var spark_level = [23, 24, 25]
+	var spark_level = [23, 24, 25, 26, 27, 28, 29, 30]
 	if main.level in spark_level:
 		return
 
